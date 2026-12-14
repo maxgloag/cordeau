@@ -1,4 +1,7 @@
 {
+  "sandbox": {
+    "allowUnsandboxedCommands": false
+  },
   "hooks": {
     "Stop": [
       {
