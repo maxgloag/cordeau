@@ -39,10 +39,10 @@ Six décisions d'architecture et de process, tirées des [ADR](adr/README.md). C
 - **Écarté** : le filtrage par chemin dans le monorepo (pièges sur les changements transverses, coût en minutes négligeable pour un développeur seul) ; Husky + lint-staged au profit de Lefthook.
 - **ADR** : [0019](adr/0019-durcissement-ci-cd.md)
 
-## 6. Revue automatisée et auto-merge
+## 6. Revue automatisée par Claude, fusion par le fondateur
 
-- **Contexte** : l'agent de développement ne peut pas fusionner sa propre PR, et le fondateur, seul développeur, ne veut pas fusionner à la main.
-- **Choix** : le workflow `pr-review.yml` fait relire chaque PR interne par Claude dans un contexte frais. Il rend un verdict structuré (`approve`, `request_changes`, `needs_human`) ; une étape shell séparée approuve et active l'auto-merge GitHub, qui attend la CI verte et une approbation. Le workflow tourne sous `pull_request_target` sans jamais exécuter le code de la PR, et toute PR touchant le workflow lui-même, `CODEOWNERS` ou `.claude/` passe en `needs_human`.
-- **Écarté** : une règle locale autorisant `gh pr merge` (sans revue indépendante), le merge par le `GITHUB_TOKEN` (il ne déclenche pas le déploiement), une GitHub App dédiée (plus lourde pour un seul développeur).
-- **Risque assumé** : un faux `approve` atteint la production sans regard humain ; la CI et le label `needs-human` sont les seuls filets.
-- **ADR** : [0025](adr/0025-reviewer-claude-auto-merge.md)
+- **Contexte** : l'agent de développement ne peut pas fusionner sa propre PR, et un second avis en contexte frais manquait avant chaque merge. L'auto-merge prévu à l'origine a été retiré le 2026-12-15 (jeton d'écriture en secret pour environ une PR par mois, workflow en panne).
+- **Choix** : le workflow `pr-review.yml` fait relire chaque PR interne par Claude dans un contexte frais. Il rend un verdict structuré (`approve`, `request_changes`, `needs_human`) ; une étape shell séparée approuve la PR si le verdict est `approve`. Le fondateur fusionne une fois la CI verte. Le workflow tourne sous `pull_request_target` sans jamais exécuter le code de la PR, et toute PR touchant le workflow lui-même, `CODEOWNERS` ou `.claude/` passe en `needs_human`.
+- **Écarté** : une règle locale autorisant `gh pr merge` (sans revue indépendante), le merge par le `GITHUB_TOKEN` (il ne déclenche pas le déploiement), une GitHub App dédiée (plus lourde pour un seul développeur), et l'auto-merge lui-même (retiré, ADR 0032).
+- **Risque assumé** : un faux `approve` ne fusionne plus rien tout seul ; le fondateur reste le dernier regard avant la production.
+- **ADR** : [0025](adr/0025-reviewer-claude-auto-merge.md), [0032](adr/0032-fusion-par-le-fondateur.md)

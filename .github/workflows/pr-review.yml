@@ -1,7 +1,7 @@
-# Revue automatisée des PR par Claude + auto-merge (cf ADR 0025).
-# Claude rend un verdict structuré ; l'approbation et l'auto-merge sont faits par
-# des étapes shell séparées, jamais par le modèle. GitHub fusionne quand la CI
-# (`ci / pass`) et l'approbation requise sur `main` sont réunies.
+# Revue automatisée des PR par Claude (cf ADR 0025). Le fondateur fusionne (ADR 0032).
+# Claude rend un verdict structuré ; l'approbation est faite par une étape shell
+# séparée, jamais par le modèle. Aucune étape ne fusionne : le fondateur fusionne une
+# fois `ci / pass` verte.
 #
 # pull_request_target : le workflow ET la config Claude (.claude/, CLAUDE.md racine)
 # viennent toujours de `main`. Une PR ne peut donc ni réécrire son propre reviewer, ni
@@ -117,11 +117,3 @@ jobs:
               exit 1
               ;;
           esac
-
-      # PAT au nom du fondateur : un merge fait par GITHUB_TOKEN ne déclencherait pas deploy-* (cf ADR 0025).
-      - name: Enable auto-merge
-        if: steps.verdict.outputs.verdict == 'approve'
-        env:
-          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
-        run: gh pr merge "$PR" --auto --squash --delete-branch
