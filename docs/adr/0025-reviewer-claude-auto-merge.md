@@ -1,6 +1,6 @@
 # ADR 0025 — Reviewer Claude automatisé et auto-merge des PR
 
-- **Status** : Accepted
+- **Status** : Accepted (amendé le 2026-12-15)
 - **Date** : 2026-10-02
 - **Deciders** : Maxime
 - **Contrôle** : `.github/workflows/pr-review.yml`
@@ -87,3 +87,7 @@ Décision touchant permissions, secrets, données personnelles (le reviewer lit 
 - Consommation du quota Pro : une revue par push. `concurrency` annule les revues obsolètes. Si le quota devient un frein, passer à `ANTHROPIC_API_KEY` facturée à l'usage.
 - Le reviewer peut se tromper dans les deux sens. Le label `needs-human` et la CI restent les filets ; un faux `approve` atteint la prod.
 - Deux actions manuelles hors dépôt (non versionnables) : créer les deux secrets, et ajuster les réglages du dépôt (auto-merge, approbation par Actions, 1 approbation requise).
+
+## Amendements
+
+- 2026-12-15 — la partie auto-merge n'est plus vraie : le point 4 de la Decision, la section « Pourquoi un PAT pour l'auto-merge » et le secret `AUTOMERGE_TOKEN` sont retirés ; le fondateur fusionne. La relecture, le verdict structuré, l'approbation par le workflow, la racine de confiance et la garde `needs_human` restent en vigueur. Voir l'[ADR 0032](0032-fusion-par-le-fondateur.md).

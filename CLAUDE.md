@@ -61,7 +61,7 @@ Exemples : `feat(chantier): add archivage use case`, `fix(api): handle null adre
 
 Squash merge sur `main`. `main` est protégée : PR obligatoire, CI verte requise, 1 approbation requise.
 
-**Merge automatisé** ([ADR 0025](docs/adr/0025-reviewer-claude-auto-merge.md)) : le workflow `PR Review` relit chaque PR interne avec Claude, l'approuve si le verdict est `approve` et active l'auto-merge ; GitHub fusionne dès que la CI est verte. **Claude ne fusionne jamais lui-même** : il crée la PR, surveille la CI et la revue, et corrige si besoin. Une PR labellisée `needs-human` attend la décision du fondateur, qui la fusionne s'il l'accepte (`gh pr merge <n> --admin --squash`). Les PR qui touchent la racine de confiance du reviewer (`pr-review.yml`, `CODEOWNERS`, `.claude/`) sont toujours `needs-human`. Le workflow ne doit jamais exécuter le code de la PR (`pull_request_target`, cf ADR).
+**Revue automatisée, fusion par le fondateur** ([ADR 0025](docs/adr/0025-reviewer-claude-auto-merge.md), [ADR 0032](docs/adr/0032-fusion-par-le-fondateur.md)) : le workflow `PR Review` relit chaque PR interne avec Claude et l'approuve si le verdict est `approve`, sans jamais fusionner (pas d'auto-merge). **Claude ne fusionne jamais lui-même** : il crée la PR, surveille la CI et la revue, et corrige si besoin. Le fondateur fusionne une fois la CI verte. Une PR labellisée `needs-human` attend sa décision, il la fusionne s'il l'accepte (`gh pr merge <n> --admin --squash`). Les PR qui touchent la racine de confiance du reviewer (`pr-review.yml`, `CODEOWNERS`, `.claude/`) sont toujours `needs-human`. Le workflow ne doit jamais exécuter le code de la PR (`pull_request_target`, cf ADR).
 
 ### Descriptions de PR
 
@@ -153,7 +153,7 @@ Si un signal de vélocité ou d'archi se dégrade, **stop** et rétro avant de c
 Skills à invoquer automatiquement selon le contexte (sans qu'on ait à le demander) :
 
 - **Avant chaque `gh pr create`** → lancer `/simplify` sur les changements de la branche, en revue **séquentielle à un seul agent** (pas de sous-agents en parallèle : quota), puis intégrer les corrections suggérées avant d'ouvrir la PR. Sauté pour un correctif de moins de ~30 lignes (le dire dans la PR)
-- **Revue avant merge** → faite par le workflow `PR Review` (ADR 0025) : second avis en contexte frais sur chaque PR, plus revue sécurité si la PR touche auth/sessions, permissions/RBAC, secrets, données personnelles (clients, adresses, téléphones, photos identifiables, au titre RGPD), stockage de fichiers, données financières, dépendance externe ou workflows CI. Un finding sécurité high/critical → label `needs-human`, pas d'auto-merge. Après un verdict `request_changes`, Claude corrige et pousse : la revue repart automatiquement
+- **Revue avant merge** → faite par le workflow `PR Review` (ADR 0025) : second avis en contexte frais sur chaque PR, plus revue sécurité si la PR touche auth/sessions, permissions/RBAC, secrets, données personnelles (clients, adresses, téléphones, photos identifiables, au titre RGPD), stockage de fichiers, données financières, dépendance externe ou workflows CI. Un finding sécurité high/critical → label `needs-human`, pas d'approbation. Après un verdict `request_changes`, Claude corrige et pousse : la revue repart automatiquement
 - **Pour toute question DB / Neon / queries / connexion / migration prod** → utiliser le skill `neon-postgres` au lieu de répondre depuis la mémoire
 - **Nouvel écran web ou mobile** → utiliser le skill `frontend-design` pour éviter le rendu "AI générique"
 - **`/simplify` omis** : possible quand le diff ne contient que de la configuration, des lockfiles, de la documentation ou du code généré ; le dire dans la description de la PR
@@ -190,7 +190,7 @@ Si une de ces règles s'applique mais que tu juges qu'elle ne sert à rien dans 
 
 Le workflow n'est pas figé : quand une friction ou une erreur révèle un défaut de process, **la règle correspondante est ajoutée dans la même PR** (ou, si elle demande une décision, une issue + un ADR). Pas de leçon qui reste seulement dans une conversation. Le détail daté vit dans [docs/workflow-agentique.md](docs/workflow-agentique.md#retours-dexpérience) ; ne sont résumées ici que les règles qui valent à chaque session.
 
-- **Ne jamais contourner un refus du classifieur du mode auto** par un autre outil : le signaler et continuer le reste. Claude ne fusionne pas ses propres PR (circuit : [ADR 0025](docs/adr/0025-reviewer-claude-auto-merge.md))
+- **Ne jamais contourner un refus du classifieur du mode auto** par un autre outil : le signaler et continuer le reste. Claude ne fusionne pas ses propres PR (circuit : [ADR 0025](docs/adr/0025-reviewer-claude-auto-merge.md), fusion par le fondateur depuis l'[ADR 0032](docs/adr/0032-fusion-par-le-fondateur.md))
 - **Sessions autonomes** : tester une commande Bash triviale en premier ; si tout Bash est bloqué, ne pas boucler : plan de reprise dans `~/.claude/plans/` et le signaler
 - **Commits** : ne jamais masquer la sortie des hooks (`> /dev/null`), un échec de commitlint ou de Prettier passe sinon inaperçu
 - **Une affirmation sur la prod se vérifie sur la prod** (`flyctl secrets list`, `status`, `logs`) ; si l'accès manque, le dire au lieu de supposer. Après un déploiement, vérifier `/health` et le 401 sans jeton
