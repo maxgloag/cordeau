@@ -419,7 +419,7 @@ export interface components {
             readonly title?: string | null;
             readonly instance?: string | null;
             readonly statusCode?: number;
-            readonly headers?: (string | null)[];
+            readonly headers?: unknown[];
         };
         /** @description Unprocessable entity */
         "ConstraintViolation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -446,7 +446,7 @@ export interface components {
             readonly title?: string | null;
             readonly instance?: string | null;
             readonly statusCode?: number;
-            readonly headers?: (string | null)[];
+            readonly headers?: unknown[];
         };
         /** @description A representation of common errors. */
         Error: {
@@ -473,7 +473,7 @@ export interface components {
                 header?: string;
             };
             readonly description?: string | null;
-            readonly trace?: (string | null)[] | null;
+            readonly trace?: unknown[] | null;
         };
         /** @description A representation of common errors. */
         "Error.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -500,7 +500,7 @@ export interface components {
                 header?: string;
             };
             readonly description?: string | null;
-            readonly trace?: (string | null)[] | null;
+            readonly trace?: unknown[] | null;
         };
         HydraCollectionBaseSchema: components["schemas"]["HydraCollectionBaseSchemaNoPagination"] & {
             /**

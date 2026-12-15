@@ -374,8 +374,13 @@ final class ClientApiTest extends WebTestCase
         yield 'octet NUL' => ["\x00"];
         yield 'JSON tronqué' => ['{"nom":'];
         yield 'surrogate isolé' => ['{"nom": "\\udace"}'];
-        yield 'clé en syntaxe de chemin ouvrant un crochet' => ['{"[a": 1}'];
-        yield 'clé en syntaxe de chemin commençant par un point' => ['{".a": 1}'];
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function clesEnSyntaxeDeChemin(): iterable
+    {
+        yield 'clé ouvrant un crochet' => ['{"[a": 1}'];
+        yield 'clé commençant par un point' => ['{".a": 1}'];
     }
 
     #[Test]
@@ -393,5 +398,25 @@ final class ClientApiTest extends WebTestCase
         );
 
         self::assertResponseStatusCodeSame(400);
+    }
+
+    #[Test]
+    #[DataProvider('clesEnSyntaxeDeChemin')]
+    public function post_avec_cle_en_syntaxe_de_chemin_ignore_la_cle_et_retourne_422(string $corps): void
+    {
+        $httpClient = static::createClient();
+        $httpClient->loginUser(UserFactory::createOne()->_real());
+
+        $httpClient->request(
+            'POST',
+            '/api/clients',
+            server: ['HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'application/json'],
+            content: $corps,
+        );
+
+        // GHSA-74mw-9v8j-74g2 (api-platform 4.4.11) : les clés en syntaxe de chemin sont ignorées à la dénormalisation.
+        self::assertResponseStatusCodeSame(422);
+        // La clé n'a pas été prise en compte : le corps est vu comme vide, les champs requis manquent.
+        self::assertStringContainsString('"propertyPath":"nom"', (string) $httpClient->getResponse()->getContent());
     }
 }
