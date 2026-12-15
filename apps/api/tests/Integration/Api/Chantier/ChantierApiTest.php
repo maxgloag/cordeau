@@ -249,7 +249,7 @@ final class ChantierApiTest extends WebTestCase
     }
 
     #[Test]
-    public function post_avec_cle_json_en_syntaxe_de_chemin_retourne_400(): void
+    public function post_avec_cle_json_en_syntaxe_de_chemin_ignore_la_cle_et_retourne_422(): void
     {
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne()->_real());
@@ -261,7 +261,10 @@ final class ChantierApiTest extends WebTestCase
             content: '{"[a": 1}',
         );
 
-        self::assertResponseStatusCodeSame(400);
+        // GHSA-74mw-9v8j-74g2 (api-platform 4.4.11) : les clés en syntaxe de chemin sont ignorées à la dénormalisation.
+        self::assertResponseStatusCodeSame(422);
+        // La clé n'a pas été prise en compte : le corps est vu comme vide, les champs requis manquent.
+        self::assertStringContainsString('"propertyPath":"adresseRue"', (string) $client->getResponse()->getContent());
     }
 
     #[Test]

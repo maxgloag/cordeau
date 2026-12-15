@@ -2372,10 +2372,7 @@
                     "headers": {
                         "readOnly": true,
                         "type": "array",
-                        "items": {
-                            "type": "string",
-                            "nullable": true
-                        }
+                        "items": {}
                     }
                 }
             },
@@ -2457,10 +2454,7 @@
                             "headers": {
                                 "readOnly": true,
                                 "type": "array",
-                                "items": {
-                                    "type": "string",
-                                    "nullable": true
-                                }
+                                "items": {}
                             }
                         }
                     }
@@ -2531,10 +2525,7 @@
                     "trace": {
                         "readOnly": true,
                         "type": "array",
-                        "items": {
-                            "type": "string",
-                            "nullable": true
-                        },
+                        "items": {},
                         "nullable": true
                     }
                 }
@@ -2607,10 +2598,7 @@
                             "trace": {
                                 "readOnly": true,
                                 "type": "array",
-                                "items": {
-                                    "type": "string",
-                                    "nullable": true
-                                },
+                                "items": {},
                                 "nullable": true
                             }
                         }
@@ -3204,6 +3192,5 @@
             "name": "PrepareUploadResource",
             "description": "Resource 'PrepareUploadResource' operations."
         }
-    ],
-    "webhooks": {}
+    ]
 }
