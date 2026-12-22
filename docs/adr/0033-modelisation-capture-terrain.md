@@ -52,15 +52,25 @@ Le serveur refuse seulement une `fin` antérieure au `debut`. Le téléphone fai
 - **Hors ligne** : l'envoi d'une photo attend que sa mesure, sa tâche et son lot soient synchronisés.
 - **Suppression** : supprimer une mesure, une tâche ou un lot ne supprime pas la photo. Elle reste sur le chantier et le lien passe à nul (clé étrangère `ON DELETE SET NULL`, avec un index sur chaque lien, que [PostgreSQL ne crée pas seul](https://www.postgresql.org/docs/18/ddl-constraints.html)).
 
-### 5. Arrondi des mesures : au centième, une seule fois, à la fin
+### 5. Arrondi des mesures : une seule fois, à la fin
+
+| Type             | Unité | Décimales du résultat | Plus petite valeur acceptée |
+| ---------------- | ----- | --------------------- | --------------------------- |
+| `LONGUEUR`       | m     | 2                     | 0,01                        |
+| `SURFACE`        | m²    | 2                     | 0,01                        |
+| `VOLUME`         | m³    | 3                     | 0,001 (un litre)            |
+| `QUANTITE_LIBRE` | libre | 2                     | 0,01                        |
 
 - **Dimensions** : en mètres, 3 décimales au plus (le millimètre), strictement positives. Au-delà de 3 décimales, la saisie est refusée.
-- **Calcul** : en nombres entiers de millimètres, puis un seul arrondi du résultat à 2 décimales, la moitié vers le haut (1,005 m² → 1,01 m²).
-- **Bornes** : résultat supérieur à 0 après arrondi, et 100 000 au plus (m, m² ou m³), comme `Surface` aujourd'hui.
-- **Totaux** : somme des valeurs arrondies, par unité. Le total est ainsi toujours la somme des lignes affichées.
-- **`QUANTITE_LIBRE`** : pas de dimension ; la valeur est saisie, à 2 décimales.
+- **Calcul** : en nombres entiers de millimètres, puis un seul arrondi du résultat, la moitié vers le haut (1,005 m² → 1,01 m² ; 0,0125 m³ → 0,013 m³).
+- **Bornes** : elles portent sur le résultat **arrondi**. S'il vaut 0, la mesure est refusée ; il vaut 100 000 au plus, quelle que soit l'unité, comme `Surface` aujourd'hui.
+- **Totaux** : somme des valeurs arrondies, par unité, donc au millième pour les m³ et au centième ailleurs. Le total est ainsi toujours la somme des lignes affichées.
+- **`QUANTITE_LIBRE`** : ni dimension ni calcul. La valeur est saisie ; au-delà de 2 décimales, elle est refusée, pas arrondie.
+- **Stockage** : la valeur d'une mesure est en `NUMERIC(12, 3)`. Les colonnes du `Lot` restent en `NUMERIC(12, 2)` : aucun volume n'y est repris (§2).
 
-Pourquoi : le centième suffit à un devis et correspond aux colonnes `NUMERIC(12, 2)` du `Lot`. Le calcul en entiers évite que deux plateformes affichent deux valeurs : pour 1,005 × 1, `round()` en PHP donne 1,01 et le `Math.round` usuel en JavaScript donne 1. Avec ces bornes, un résultat valide ne dépasse pas 10¹⁴ mm³, sous la limite des entiers exacts de [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER) (environ 9 × 10¹⁵) et de [PHP en 64 bits](https://www.php.net/manual/en/language.types.integer.php) (environ 9 × 10¹⁸).
+Pourquoi le millième pour les volumes : au centième, un plot de 30 cm de côté (0,027 m³) deviendrait 0,03 m³, et tout volume sous 5 litres serait refusé. Le centième suffit aux longueurs et aux surfaces d'un devis.
+
+Pourquoi des entiers : deux plateformes pourraient sinon afficher deux valeurs. Pour 1,005 × 1, `round()` en PHP donne 1,01 et le `Math.round` usuel en JavaScript donne 1. Avec ces bornes, un résultat valide ne dépasse pas 10¹⁴ mm³, sous la limite des entiers exacts de [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER) (environ 9 × 10¹⁵) et de [PHP en 64 bits](https://www.php.net/manual/en/language.types.integer.php) (environ 9 × 10¹⁸).
 
 L'API recalcule toujours la valeur et ne fait pas confiance à celle du client. Une fixture `packages/shared/conformite/mesure.calcul.json` est jouée par les trois plateformes ; son format gagne une valeur attendue, car il ne connaît aujourd'hui que valide ou non.
 
