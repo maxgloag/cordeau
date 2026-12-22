@@ -72,7 +72,7 @@ Format d'entrée :
 
 ### Mode création express
 
-- **Définition** : Création d'un chantier sans aucun lot. La facturation et la capture se comportent comme s'il existait un lot implicite couvrant tout le chantier
+- **Définition** : Création d'un chantier sans aucun lot. À la première capture, un vrai lot « Travaux » est créé (cf [ADR 0033](adr/0033-modelisation-capture-terrain.md))
 - **N'EST PAS** : un statut, une configuration globale — c'est juste l'absence de lots explicites
 - **Synonymes à éviter** : chantier rapide, quick mode, simple mode
 - **Termes liés** : [Lot](#lot), [Chantier](#chantier)
@@ -259,10 +259,10 @@ Format d'entrée :
 
 ### Photo contextualisée
 
-- **Définition** : Photo dont les champs optionnels `lotId` et/ou `tacheId` sont renseignés (Phase 7). Pas une entité distincte — extension de `Photo`
+- **Définition** : Photo dont les champs optionnels `lotId`, `tacheId` et/ou `mesureId` sont renseignés (Phase 7, cf [ADR 0033](adr/0033-modelisation-capture-terrain.md)). Pas une entité distincte — extension de `Photo`
 - **N'EST PAS** : une photo annotée (V1.1+ éventuel), une photo signée, une photo OCRisée (V1.2+ avec LLM)
 - **Synonymes à éviter** : photo taggée, photo liée, photo enrichie
-- **Termes liés** : [Photo](#photo), [Lot](#lot), [Tâche](#tache), [Mesure](#mesure) (champ `photoId` sur Mesure)
+- **Termes liés** : [Photo](#photo), [Lot](#lot), [Tâche](#tache), [Mesure](#mesure) (champ `mesureId` sur Photo)
 
 > Termes anticipés Phase 7+ : `Annotation`, `EmplacementChantier`. `Album` : pas de groupement explicite en V1, on se base sur les filtres par lot/tâche/date.
 

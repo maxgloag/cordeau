@@ -1,6 +1,6 @@
 # 0015 — Modèle Chantier → Lots → Tâches → Mesures / Matériaux
 
-- **Status** : Accepted
+- **Status** : Accepted (amendé le 2026-12-22)
 - **Date** : 2026-05-24
 - **Deciders** : Maxime
 - **Lié à** : [ADR 0002](0002-architecture-hexagonale.md), [ADR 0011](0011-clientref-value-object-denormalise.md), [ADR 0016](0016-positionnement-v1-outil-de-suivi.md), [ADR 0017](0017-differer-ia-validation-manuelle.md)
@@ -157,3 +157,8 @@ Migration additive (Phase 6) :
 - **Pas d'aggregate root strict** : Lot n'est pas l'aggregate racine, Chantier reste la racine. Choix DDD pragmatique : on garde la cohérence des transactions au niveau Chantier (un chantier + ses lots/tâches sont créés/modifiés ensemble) sans imposer un refacto.
 - **Imprevu en VO et pas en entité** : on perd la possibilité d'attacher un horodatage précis ou une photo à un imprévu individuel. Acceptable en V1 (note libre suffit). À promouvoir en entité si les testeurs réclament l'attachement multimédia.
 - **Mesure stocke `valeurCalculee` même si dérivable** : redondance assumée pour requêtes rapides (sommes côté facture). Recalculée à chaque édition des dimensions sources, validation par contrainte d'invariant.
+
+## Amendements
+
+- 2026-12-22 — [ADR 0033](0033-modelisation-capture-terrain.md) : `Mesure.photoId`, `attacherPhoto()` et `detacherPhoto()` ne seront pas créés ; le lien est porté par la photo (`Photo.mesureId`), une mesure peut donc en avoir plusieurs.
+- 2026-12-22 — [ADR 0033](0033-modelisation-capture-terrain.md) : le « lot implicite » (ou « caché ») du mode création express devient, à la première capture, un vrai lot « Travaux », visible et renommable. Un chantier sans lot reste valide.
