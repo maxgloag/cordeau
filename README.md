@@ -27,7 +27,7 @@ Hébergement : API sur Fly.io (Paris), base Neon, web sur Cloudflare Pages, phot
 
 ## Décisions d'architecture
 
-Les décisions coûteuses à défaire sont consignées dans [docs/adr/](docs/adr/). [docs/decisions-cles.md](docs/decisions-cles.md) en résume six : offline-first, tokens opaques, modèle Chantier / Lots, IA différée, durcissement de la CI/CD, revue automatisée par Claude. Vue d'ensemble : [docs/architecture.md](docs/architecture.md).
+Les décisions coûteuses à défaire sont consignées dans [docs/adr/](docs/adr/). [docs/decisions-cles.md](docs/decisions-cles.md) en résume six : offline-first, tokens opaques, modèle Chantier / Lots, IA différée, durcissement de la CI/CD, fusion par le fondateur. Vue d'ensemble : [docs/architecture.md](docs/architecture.md).
 
 ## Pré-requis
 

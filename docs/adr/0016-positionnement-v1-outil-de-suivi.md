@@ -1,6 +1,6 @@
 # 0016 — Positionnement V1 « outil de suivi », AR et PDP différés V2
 
-- **Status** : Accepted (amendé le 2026-10-04)
+- **Status** : Accepted (amendé le 2026-12-22)
 - **Date** : 2026-05-24
 - **Deciders** : Maxime
 - **Lié à** : [ADR 0015](0015-modele-chantier-lots-taches-mesures.md), [ADR 0017](0017-differer-ia-validation-manuelle.md)
@@ -116,3 +116,4 @@ Cordeau V1 **n'est pas** une PDP. Communication à l'utilisateur :
 ## Amendements
 
 - 2026-10-04 — Expurgé : concurrents, estimations de coût, risques de positionnement commercial et lien avec le wedge marketing retirés du dépôt public ; ils vivent sur Notion. L'historique Git conserve l'ancien texte.
+- 2026-12-22 — Calendrier précisé (#127) ; le Context écrit « au 1er septembre 2026 » sans distinguer réception et émission. **Réception** : obligatoire pour toutes les entreprises depuis le 1er septembre 2026. **Émission et e-reporting** : 1er septembre 2026 pour les grandes entreprises et les ETI, **1er septembre 2027** pour les PME, TPE et micro-entreprises, donc pour les artisans visés par Cordeau. Le passage se fait par une « plateforme agréée », terme officiel qui remplace « PDP ». La décision ne change pas : V1 reste un outil de suivi, et l'échéance de 2027 borne la trajectoire V2. Sources consultées le 2026-12-22 : [impots.gouv.fr](https://www.impots.gouv.fr/professionnel/je-decouvre-la-facturation-electronique) (page modifiée le 2026-05-26) et [Service Public Entreprendre](https://entreprendre.service-public.gouv.fr/actualites/A15683) (mise à jour le 2026-02-27).

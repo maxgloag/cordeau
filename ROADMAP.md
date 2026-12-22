@@ -6,7 +6,7 @@
 
 ## Statut actuel
 
-**Phase 1 — Verticale Chantiers** ✅ terminée (mai 2026, issues #1 → #5). **Phase 2 — Verticale Clients** ✅ terminée (mai 2026, issues #11 → #15, vélocité ×5 vs Phase 1). **Phase 3 — Offline-first** ✅ terminée (mai 2026, issues #22 → #26, PRs #27 → #31). **Phase 4 — OAuth Google** ✅ terminée (16 mai 2026, issues #35 → #37, PRs #38 → #42, ADR 0013). Apple Sign-In différé. **Phase 5 — Photos + R2** ✅ terminée (juin 2026) : livrée par PR #77 (upload) + #79 (UX), puis les 3 bloquants milestone résolus — #84 build natif iOS (PR #88, root cause = reanimated résiduel SDK 54), #83 CORS R2 prod (PR #97 + dashboard), #81 vignettes HEIC (PR #98, [ADR 0023](docs/adr/0023-traitement-image-imagick-heic.md)). Chaîne photo validée sur web + Android + **iOS on-device** (dev + prod). Suivi restant : #87 (job CI de build natif iOS). **Phase 6 — Lots / Tâches** 🚧 en cours (démarrée le 2026-06-14, [ADR 0024](docs/adr/0024-affinements-modelisation-lot-tache-phase-6.md)) : 6.1 domaine + persistance fusionnée (#105) ; 6.2 use cases + API (#101) ; prochaine sous-étape 6.3 (mobile). **Repositionnement V1 acté mai 2026** ([ADR 0015](docs/adr/0015-modele-chantier-lots-taches-mesures.md), [ADR 0016](docs/adr/0016-positionnement-v1-outil-de-suivi.md), [ADR 0017](docs/adr/0017-differer-ia-validation-manuelle.md)) : wedge V1 = capture terrain manuelle ; AR et PDP différés V2 ; IA différée V1.2+ sur critère de validation bêta.
+**Phase 1 — Verticale Chantiers** ✅ terminée (mai 2026, issues #1 → #5). **Phase 2 — Verticale Clients** ✅ terminée (mai 2026, issues #11 → #15, vélocité ×5 vs Phase 1). **Phase 3 — Offline-first** ✅ terminée (mai 2026, issues #22 → #26, PRs #27 → #31). **Phase 4 — OAuth Google** ✅ terminée (16 mai 2026, issues #35 → #37, PRs #38 → #42, ADR 0013). Apple Sign-In différé. **Phase 5 — Photos + R2** ✅ terminée (juin 2026) : livrée par PR #77 (upload) + #79 (UX), puis les 3 bloquants milestone résolus — #84 build natif iOS (PR #88, root cause = reanimated résiduel SDK 54), #83 CORS R2 prod (PR #97 + dashboard), #81 vignettes HEIC (PR #98, [ADR 0023](docs/adr/0023-traitement-image-imagick-heic.md)). Chaîne photo validée sur web + Android + **iOS on-device** (dev + prod). Suivi restant : #87 (job CI de build natif iOS). **Phase 6 — Lots / Tâches** 🚧 codée, critère de sortie à vérifier (démarrée le 2026-06-14, [ADR 0024](docs/adr/0024-affinements-modelisation-lot-tache-phase-6.md)) : 6.1 domaine + persistance (#105) ; 6.2 use cases + API (#101) ; 6.3 mobile (#221) ; 6.4 web (#222). **Repositionnement V1 acté mai 2026** ([ADR 0015](docs/adr/0015-modele-chantier-lots-taches-mesures.md), [ADR 0016](docs/adr/0016-positionnement-v1-outil-de-suivi.md), [ADR 0017](docs/adr/0017-differer-ia-validation-manuelle.md)) : wedge V1 = capture terrain manuelle ; AR et PDP différés V2 ; IA différée V1.2+ sur critère de validation bêta.
 
 ## Rétroplanning indicatif
 
@@ -136,10 +136,12 @@ Bucket Cloudflare R2, endpoints Symfony pour pre-signed URLs, upload direct depu
 
 - **6.1 Domaine + persistance** ✅ (#105, 4-5 j) : entités `Lot`, `Tache`, VO `ModeFacturation` (enum `TEMPS` / `SURFACE` / `FORFAIT`), `Estimation`, `Reel`, `Imprevu` (VO horodaté). Ports `LotRepository`, `TacheRepository`. Adapters Doctrine, migration additive (pas de modif `chantier`), tests domaine purs.
 - **6.2 Use cases + API** ✅ (#101, 3-4 j) : `Creer/Lister/Modifier/SupprimerLot`, `Creer/Lister/Modifier/SupprimerTache` (cocher, décocher, renommer). Routes `/chantiers/{id}/lots`, `/lots/{id}`, `/lots/{id}/taches`, `/taches/{id}`. OpenAPI → types TS.
-- **6.3 Mobile** (3-4 j) : écran chantier enrichi avec section Lots, bouton « + lot » + UI mode express (chantier sans lot fonctionne par défaut). Édition tâches inline. Outbox pour les nouvelles entités.
-- **6.4 Web** (2-3 j) : vue détaillée chantier avec arborescence lots/tâches, édition rapide.
+- **6.3 Mobile** ✅ (#221, 3-4 j) : écran chantier enrichi avec section Lots, bouton « + lot » + UI mode express (chantier sans lot fonctionne par défaut). Édition tâches inline. Outbox pour les nouvelles entités.
+- **6.4 Web** ✅ (#222, 2-3 j) : vue détaillée chantier avec arborescence lots/tâches, édition rapide.
 
 **Critère de sortie** : un artisan crée un chantier mode express depuis mobile, ajoute un lot mode `SURFACE` avec estimation, ajoute 3 tâches, coche les tâches, le tout synchronisé sur web.
+
+**Critère non vérifié à ce jour** : les quatre sous-étapes sont fusionnées, mais personne n'a déroulé ce scénario. Il reste à le jouer en entier sur un téléphone, dont une partie hors ligne, puis à contrôler le résultat sur le web.
 
 ---
 
@@ -199,7 +201,7 @@ Bucket Cloudflare R2, endpoints Symfony pour pre-signed URLs, upload direct depu
 - **V1.1 — UX fluidifiée** (~2-3 sem) : templates de tâches récurrentes, raccourcis (réutiliser dernier matériau), Whisper local pour transcription brute offline (sans LLM structurant, cf [ADR 0017](docs/adr/0017-differer-ia-validation-manuelle.md)), rappels locaux enrichis. Pas de magie LLM.
 - **V1.2 — Magie LLM** (~4-6 sem, conditionnée au critère 9.6) : nouvel ADR sur stack LLM (Whisper API vs local, Claude vs OpenAI, schémas structurés). Structuration vocale, récap auto journée, descriptifs générés. Chrono auto géofencé. Premier coût variable LLM par utilisateur (à intégrer à la tarification).
 - **V1.3 — Intelligence personnelle** (~3-4 sem) : planning kanban, vue calendrier, stats personnelles, détection chantiers à risque (depuis historique), stock van + liste de courses.
-- **V2** : AR comme `Source: AR` sur entité `Mesure` existante (pas de refacto), client dans l'expérience (signature, portail), partenariat / intégration PDP (Pennylane, Sellsy, ou Chorus Pro direct), catalogue produits visualisable AR (partenariats fabricants).
+- **V2** : AR comme `Source: AR` sur entité `Mesure` existante (pas de refacto), client dans l'expérience (signature, portail), partenariat / intégration d'une plateforme agréée, ex-PDP (Pennylane, Sellsy, ou Chorus Pro direct), **à livrer avant le 1er septembre 2027** : émission électronique obligatoire pour les PME, TPE et micro-entreprises ([ADR 0016](docs/adr/0016-positionnement-v1-outil-de-suivi.md)), catalogue produits visualisable AR (partenariats fabricants).
 
 ---
 
