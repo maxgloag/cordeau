@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { estimationLotValide, nomLotValide } from "@/lib/regles-metier";
 import type { ModeFacturation } from "@/lib/api";
 import { MODES, uniteDuMode } from "./modes";
+import { useSoumission } from "./useSoumission";
 
 export type LotFormValues = {
   nom: string;
@@ -15,7 +16,8 @@ export type LotFormValues = {
 type Props = {
   initial?: LotFormValues;
   submitLabel: string;
-  onSubmit: (values: LotFormValues) => void;
+  /** Une promesse rejetée garde le formulaire ouvert avec sa saisie et affiche l'erreur. */
+  onSubmit: (values: LotFormValues) => void | Promise<void>;
   onCancel: () => void;
 };
 
@@ -30,6 +32,7 @@ export function LotFormView({
   const [estimation, setEstimation] = useState(
     initial?.estimation != null ? String(initial.estimation) : "",
   );
+  const { enCours, echec, soumettre } = useSoumission();
 
   const estimationNum = estimation.trim() === "" ? null : Number(estimation);
   const estimationOk =
@@ -46,11 +49,13 @@ export function LotFormView({
       onSubmit={(e) => {
         e.preventDefault();
         if (!valide) return;
-        onSubmit({
-          nom: nom.trim(),
-          mode,
-          estimation: modeChange ? null : estimationNum,
-        });
+        void soumettre(() =>
+          onSubmit({
+            nom: nom.trim(),
+            mode,
+            estimation: modeChange ? null : estimationNum,
+          }),
+        );
       }}
     >
       <div className="space-y-1.5">
@@ -110,11 +115,21 @@ export function LotFormView({
         </p>
       )}
 
+      {echec && (
+        <p
+          role="alert"
+          className="text-xs"
+          style={{ color: "var(--color-destructive)" }}
+        >
+          L'enregistrement a échoué. Votre saisie est conservée, réessayez.
+        </p>
+      )}
+
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
           Annuler
         </Button>
-        <Button type="submit" size="sm" disabled={!valide}>
+        <Button type="submit" size="sm" disabled={!valide || enCours}>
           {submitLabel}
         </Button>
       </div>

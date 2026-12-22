@@ -23,7 +23,7 @@ type Props = {
   isError: boolean;
   renderTaches: (lot: Lot) => ReactNode;
   onCreate: (values: LotFormValues) => void;
-  onUpdate: (lot: Lot, values: LotFormValues) => void;
+  onUpdate: (lot: Lot, values: LotFormValues) => Promise<unknown>;
   onDelete: (lot: Lot) => void;
 };
 
@@ -45,7 +45,8 @@ export function LotListView({
   onDelete,
 }: Props) {
   const [creating, setCreating] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  // Objet et non id : un enregistrement tardif ne referme pas une édition rouverte entre-temps.
+  const [editing, setEditing] = useState<{ lotId: string } | null>(null);
   const [deletingLot, setDeletingLot] = useState<Lot | null>(null);
 
   return (
@@ -100,7 +101,7 @@ export function LotListView({
             className="rounded-lg border p-4 space-y-3"
             style={{ borderColor: "var(--color-border)" }}
           >
-            {editingId === lot.id ? (
+            {editing?.lotId === lot.id ? (
               <LotFormView
                 initial={{
                   nom: lot.nom,
@@ -108,10 +109,10 @@ export function LotListView({
                   estimation: lot.estimation,
                 }}
                 submitLabel="Enregistrer"
-                onCancel={() => setEditingId(null)}
-                onSubmit={(values) => {
-                  onUpdate(lot, values);
-                  setEditingId(null);
+                onCancel={() => setEditing(null)}
+                onSubmit={async (values) => {
+                  await onUpdate(lot, values);
+                  setEditing((e) => (e === editing ? null : e));
                 }}
               />
             ) : (
@@ -134,7 +135,7 @@ export function LotListView({
                     size="icon"
                     variant="ghost"
                     aria-label={`Modifier le lot ${lot.nom}`}
-                    onClick={() => setEditingId(lot.id)}
+                    onClick={() => setEditing({ lotId: lot.id })}
                   >
                     <Pencil size={14} />
                   </Button>

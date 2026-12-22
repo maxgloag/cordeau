@@ -17,6 +17,7 @@ import {
 } from "@/lib/api";
 import type { Tache } from "@/lib/api";
 import { LotListView } from "./LotListView";
+import { prochainOrdre, trierParOrdre } from "./ordre";
 import { TacheListView } from "./TacheListView";
 
 const MESSAGE_ERREUR = "L'opération a échoué. Réessayez.";
@@ -29,6 +30,7 @@ export function LotsSection({ chantierId }: { chantierId: string }) {
   const lotsQuery = useQuery({
     queryKey: lotsKey,
     queryFn: () => fetchLots(chantierId),
+    select: trierParOrdre,
   });
   const lots = lotsQuery.data ?? [];
 
@@ -109,11 +111,11 @@ export function LotsSection({ chantierId }: { chantierId: string }) {
           nom: v.nom,
           mode: v.mode,
           estimation: v.estimation,
-          ordre: lots.length,
+          ordre: prochainOrdre(lots),
         })
       }
       onUpdate={(lot, v) =>
-        updateLot.mutate({
+        updateLot.mutateAsync({
           id: lot.id,
           nom: v.nom,
           mode: v.mode,
@@ -131,7 +133,9 @@ export function LotsSection({ chantierId }: { chantierId: string }) {
             taches={taches}
             isLoading={query?.isLoading ?? true}
             onToggle={(t) => patchTache.mutate({ tache: t, faite: !t.faite })}
-            onRename={(t, libelle) => patchTache.mutate({ tache: t, libelle })}
+            onRename={(t, libelle) =>
+              patchTache.mutateAsync({ tache: t, libelle })
+            }
             onDelete={(t) => removeTache.mutate(t)}
             onAdd={(libelle) =>
               addTache.mutate({ lotId: lot.id, libelle, ordre: taches.length })

@@ -4,16 +4,77 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { libelleTacheValide } from "@/lib/regles-metier";
 import type { Tache } from "@/lib/api";
+import { useSoumission } from "./useSoumission";
 
 type Props = {
   lotNom: string;
   taches: Tache[];
   isLoading: boolean;
   onToggle: (tache: Tache) => void;
-  onRename: (tache: Tache, libelle: string) => void;
+  onRename: (tache: Tache, libelle: string) => Promise<unknown>;
   onDelete: (tache: Tache) => void;
   onAdd: (libelle: string) => void;
 };
+
+function TacheEditForm({
+  initial,
+  onSubmit,
+  onCancel,
+}: {
+  initial: string;
+  onSubmit: (libelle: string) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const [libelle, setLibelle] = useState(initial);
+  const { enCours, echec, soumettre } = useSoumission();
+  const valide = libelleTacheValide(libelle);
+
+  return (
+    <form
+      className="flex flex-1 flex-wrap items-center gap-1"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valide) void soumettre(() => onSubmit(libelle.trim()));
+      }}
+    >
+      <Input
+        autoFocus
+        className="flex-1"
+        value={libelle}
+        onChange={(e) => setLibelle(e.target.value)}
+        aria-label="Libellé de la tâche"
+        aria-invalid={!valide}
+      />
+      <Button
+        type="submit"
+        size="icon"
+        variant="ghost"
+        aria-label="Enregistrer le libellé"
+        disabled={!valide || enCours}
+      >
+        <Check size={14} />
+      </Button>
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        aria-label="Annuler la modification"
+        onClick={onCancel}
+      >
+        <X size={14} />
+      </Button>
+      {echec && (
+        <p
+          role="alert"
+          className="w-full text-xs"
+          style={{ color: "var(--color-destructive)" }}
+        >
+          L'enregistrement a échoué. Votre saisie est conservée, réessayez.
+        </p>
+      )}
+    </form>
+  );
+}
 
 export function TacheListView({
   lotNom,
@@ -24,21 +85,15 @@ export function TacheListView({
   onDelete,
   onAdd,
 }: Props) {
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState("");
+  // Objet et non id : un enregistrement tardif ne referme pas une édition rouverte entre-temps.
+  const [editing, setEditing] = useState<{ tacheId: string } | null>(null);
   const [newLibelle, setNewLibelle] = useState("");
 
   const faites = taches.filter((t) => t.faite).length;
 
-  function startEdit(tache: Tache) {
-    setEditingId(tache.id);
-    setEditValue(tache.libelle);
-  }
-
-  function submitEdit(tache: Tache) {
-    if (!libelleTacheValide(editValue)) return;
-    if (editValue.trim() !== tache.libelle) onRename(tache, editValue.trim());
-    setEditingId(null);
+  async function submitEdit(tache: Tache, libelle: string) {
+    if (libelle !== tache.libelle) await onRename(tache, libelle);
+    setEditing((e) => (e === editing ? null : e));
   }
 
   function submitAdd() {
@@ -65,40 +120,12 @@ export function TacheListView({
               aria-label={`Marquer « ${tache.libelle} » comme faite`}
               className="size-4 shrink-0"
             />
-            {editingId === tache.id ? (
-              <form
-                className="flex flex-1 items-center gap-1"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  submitEdit(tache);
-                }}
-              >
-                <Input
-                  autoFocus
-                  value={editValue}
-                  onChange={(e) => setEditValue(e.target.value)}
-                  aria-label="Libellé de la tâche"
-                  aria-invalid={!libelleTacheValide(editValue)}
-                />
-                <Button
-                  type="submit"
-                  size="icon"
-                  variant="ghost"
-                  aria-label="Enregistrer le libellé"
-                  disabled={!libelleTacheValide(editValue)}
-                >
-                  <Check size={14} />
-                </Button>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  aria-label="Annuler la modification"
-                  onClick={() => setEditingId(null)}
-                >
-                  <X size={14} />
-                </Button>
-              </form>
+            {editing?.tacheId === tache.id ? (
+              <TacheEditForm
+                initial={tache.libelle}
+                onSubmit={(libelle) => submitEdit(tache, libelle)}
+                onCancel={() => setEditing(null)}
+              />
             ) : (
               <>
                 <span
@@ -115,7 +142,7 @@ export function TacheListView({
                   size="icon"
                   variant="ghost"
                   aria-label={`Renommer « ${tache.libelle} »`}
-                  onClick={() => startEdit(tache)}
+                  onClick={() => setEditing({ tacheId: tache.id })}
                 >
                   <Pencil size={14} />
                 </Button>
