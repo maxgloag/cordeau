@@ -44,7 +44,7 @@ export function LotFormView({
 
   return (
     <form
-      className="space-y-3 rounded-lg border p-4"
+      className="rounded-lg border p-4"
       style={{ borderColor: "var(--color-border)" }}
       onSubmit={(e) => {
         e.preventDefault();
@@ -58,81 +58,83 @@ export function LotFormView({
         );
       }}
     >
-      <div className="space-y-1.5">
-        <Label htmlFor="lot-nom">Nom du lot</Label>
-        <Input
-          id="lot-nom"
-          autoFocus
-          value={nom}
-          onChange={(e) => setNom(e.target.value)}
-          placeholder="Carrelage salle de bain"
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
+      <fieldset disabled={enCours} className="space-y-3">
         <div className="space-y-1.5">
-          <Label htmlFor="lot-mode">Mode de facturation</Label>
-          <select
-            id="lot-mode"
-            value={mode}
-            onChange={(e) => setMode(e.target.value as ModeFacturation)}
-            className="h-9 w-full rounded-md border bg-transparent px-2 text-sm"
-            style={{ borderColor: "var(--color-border)" }}
-          >
-            {MODES.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label} ({m.unite})
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="lot-estimation">
-            Estimation ({uniteDuMode(mode)})
-          </Label>
+          <Label htmlFor="lot-nom">Nom du lot</Label>
           <Input
-            id="lot-estimation"
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step="any"
-            value={modeChange ? "" : estimation}
-            disabled={modeChange}
-            onChange={(e) => setEstimation(e.target.value)}
-            aria-invalid={!estimationOk}
+            id="lot-nom"
+            autoFocus
+            value={nom}
+            onChange={(e) => setNom(e.target.value)}
+            placeholder="Carrelage salle de bain"
           />
         </div>
-      </div>
 
-      {modeChange && (
-        <p className="text-xs" style={{ color: "var(--color-destructive)" }}>
-          Changer le mode efface l'estimation et le réel déjà saisis.
-        </p>
-      )}
-      {!estimationOk && (
-        <p className="text-xs" style={{ color: "var(--color-destructive)" }}>
-          Estimation invalide (entre 0 et 9 999 999 999).
-        </p>
-      )}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="lot-mode">Mode de facturation</Label>
+            <select
+              id="lot-mode"
+              value={mode}
+              onChange={(e) => setMode(e.target.value as ModeFacturation)}
+              className="h-9 w-full rounded-md border bg-transparent px-2 text-sm"
+              style={{ borderColor: "var(--color-border)" }}
+            >
+              {MODES.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label} ({m.unite})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="lot-estimation">
+              Estimation ({uniteDuMode(mode)})
+            </Label>
+            <Input
+              id="lot-estimation"
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="any"
+              value={modeChange ? "" : estimation}
+              disabled={modeChange}
+              onChange={(e) => setEstimation(e.target.value)}
+              aria-invalid={!estimationOk}
+            />
+          </div>
+        </div>
 
-      {echec && (
-        <p
-          role="alert"
-          className="text-xs"
-          style={{ color: "var(--color-destructive)" }}
-        >
-          L'enregistrement a échoué. Votre saisie est conservée, réessayez.
-        </p>
-      )}
+        {modeChange && (
+          <p className="text-xs" style={{ color: "var(--color-destructive)" }}>
+            Changer le mode efface l'estimation et le réel déjà saisis.
+          </p>
+        )}
+        {!estimationOk && (
+          <p className="text-xs" style={{ color: "var(--color-destructive)" }}>
+            Estimation invalide (entre 0 et 9 999 999 999).
+          </p>
+        )}
 
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          Annuler
-        </Button>
-        <Button type="submit" size="sm" disabled={!valide || enCours}>
-          {submitLabel}
-        </Button>
-      </div>
+        {echec && (
+          <p
+            role="alert"
+            className="text-xs"
+            style={{ color: "var(--color-destructive)" }}
+          >
+            L'enregistrement a échoué. Votre saisie est conservée, réessayez.
+          </p>
+        )}
+
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+            Annuler
+          </Button>
+          <Button type="submit" size="sm" disabled={!valide}>
+            {submitLabel}
+          </Button>
+        </div>
+      </fieldset>
     </form>
   );
 }

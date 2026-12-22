@@ -31,47 +31,52 @@ function TacheEditForm({
 
   return (
     <form
-      className="flex flex-1 flex-wrap items-center gap-1"
+      className="flex-1"
       onSubmit={(e) => {
         e.preventDefault();
         if (valide) void soumettre(() => onSubmit(libelle.trim()));
       }}
     >
-      <Input
-        autoFocus
-        className="flex-1"
-        value={libelle}
-        onChange={(e) => setLibelle(e.target.value)}
-        aria-label="Libellé de la tâche"
-        aria-invalid={!valide}
-      />
-      <Button
-        type="submit"
-        size="icon"
-        variant="ghost"
-        aria-label="Enregistrer le libellé"
-        disabled={!valide || enCours}
+      <fieldset
+        disabled={enCours}
+        className="flex flex-wrap items-center gap-1"
       >
-        <Check size={14} />
-      </Button>
-      <Button
-        type="button"
-        size="icon"
-        variant="ghost"
-        aria-label="Annuler la modification"
-        onClick={onCancel}
-      >
-        <X size={14} />
-      </Button>
-      {echec && (
-        <p
-          role="alert"
-          className="w-full text-xs"
-          style={{ color: "var(--color-destructive)" }}
+        <Input
+          autoFocus
+          className="flex-1"
+          value={libelle}
+          onChange={(e) => setLibelle(e.target.value)}
+          aria-label="Libellé de la tâche"
+          aria-invalid={!valide}
+        />
+        <Button
+          type="submit"
+          size="icon"
+          variant="ghost"
+          aria-label="Enregistrer le libellé"
+          disabled={!valide}
         >
-          L'enregistrement a échoué. Votre saisie est conservée, réessayez.
-        </p>
-      )}
+          <Check size={14} />
+        </Button>
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          aria-label="Annuler la modification"
+          onClick={onCancel}
+        >
+          <X size={14} />
+        </Button>
+        {echec && (
+          <p
+            role="alert"
+            className="w-full text-xs"
+            style={{ color: "var(--color-destructive)" }}
+          >
+            L'enregistrement a échoué. Votre saisie est conservée, réessayez.
+          </p>
+        )}
+      </fieldset>
     </form>
   );
 }
@@ -85,7 +90,7 @@ export function TacheListView({
   onDelete,
   onAdd,
 }: Props) {
-  // Objet et non id : un enregistrement tardif ne referme pas une édition rouverte entre-temps.
+  // Objet et non id : un enregistrement tardif ne referme pas l'édition ouverte entre-temps sur un autre élément.
   const [editing, setEditing] = useState<{ tacheId: string } | null>(null);
   const [newLibelle, setNewLibelle] = useState("");
 

@@ -55,13 +55,16 @@ export function LotsSection({ chantierId }: { chantierId: string }) {
     onSuccess: refreshLots,
     onError,
   });
+  // Les deux modifications échouent tout de suite hors ligne, au lieu d'attendre le réseau
+  // (networkMode), et leur formulaire se ferme sans attendre le rechargement (void).
   const updateLot = useMutation({
     mutationFn: ({
       id,
       ...payload
     }: { id: string } & Parameters<typeof modifierLot>[1]) =>
       modifierLot(id, payload),
-    onSuccess: refreshLots,
+    networkMode: "always",
+    onSuccess: () => void refreshLots(),
     onError,
   });
   const deleteLot = useMutation({
@@ -92,7 +95,8 @@ export function LotsSection({ chantierId }: { chantierId: string }) {
       faite?: boolean;
       libelle?: string;
     }) => modifierTache(tache.id, payload),
-    onSuccess: (_, { tache }) => refreshTaches(tache.lotId),
+    networkMode: "always",
+    onSuccess: (_, { tache }) => void refreshTaches(tache.lotId),
     onError,
   });
   const removeTache = useMutation({

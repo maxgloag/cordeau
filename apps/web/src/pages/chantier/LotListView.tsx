@@ -45,7 +45,7 @@ export function LotListView({
   onDelete,
 }: Props) {
   const [creating, setCreating] = useState(false);
-  // Objet et non id : un enregistrement tardif ne referme pas une édition rouverte entre-temps.
+  // Objet et non id : un enregistrement tardif ne referme pas l'édition ouverte entre-temps sur un autre élément.
   const [editing, setEditing] = useState<{ lotId: string } | null>(null);
   const [deletingLot, setDeletingLot] = useState<Lot | null>(null);
 

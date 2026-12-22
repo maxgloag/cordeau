@@ -1,6 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render } from "vitest-browser-react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { LotsSection } from "./LotsSection";
 import * as api from "@/lib/api";
 import type { Lot, Tache } from "@/lib/api";
@@ -43,6 +47,16 @@ beforeEach(() => {
   vi.mocked(api.fetchTaches).mockResolvedValue([]);
 });
 
+afterEach(() => onlineManager.setOnline(true));
+
+function differee<T>() {
+  let resoudre!: (valeur: T) => void;
+  const promesse = new Promise<T>((resolve) => {
+    resoudre = resolve;
+  });
+  return { promesse, resoudre };
+}
+
 function renderSection() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -59,18 +73,14 @@ const nomsAffiches = (container: HTMLElement) =>
 
 describe("LotsSection", () => {
   it("affiche le chargement puis les lots avec leurs tâches", async () => {
-    let repondre!: (lots: Lot[]) => void;
-    vi.mocked(api.fetchLots).mockReturnValue(
-      new Promise((resolve) => {
-        repondre = resolve;
-      }),
-    );
+    const reponse = differee<Lot[]>();
+    vi.mocked(api.fetchLots).mockReturnValue(reponse.promesse);
     vi.mocked(api.fetchTaches).mockResolvedValue([tache]);
 
     const screen = await renderSection();
     await expect.element(screen.getByText("Chargement…")).toBeVisible();
 
-    repondre([makeLot()]);
+    reponse.resoudre([makeLot()]);
     await expect
       .element(screen.getByRole("heading", { name: "Carrelage" }))
       .toBeVisible();
@@ -175,5 +185,140 @@ describe("LotsSection", () => {
     await enregistrer.click();
     await expect.element(screen.getByText("Joints")).toBeVisible();
     await expect.element(champ).not.toBeInTheDocument();
+  });
+
+  it("hors ligne, l'édition d'un lot échoue tout de suite et rien ne part au retour du réseau", async () => {
+    vi.mocked(api.fetchLots).mockResolvedValue([makeLot()]);
+    vi.mocked(api.modifierLot).mockRejectedValue(new TypeError("offline"));
+    const screen = await renderSection();
+    await screen.getByRole("button", { name: /modifier le lot/i }).click();
+    await screen.getByLabelText("Nom du lot").fill("Faïence");
+
+    onlineManager.setOnline(false);
+    await screen.getByRole("button", { name: "Enregistrer" }).click();
+    await expect.element(screen.getByRole("alert")).toBeVisible();
+    await expect
+      .element(screen.getByLabelText("Nom du lot"))
+      .toHaveValue("Faïence");
+
+    const lectures = vi.mocked(api.fetchLots).mock.calls.length;
+    onlineManager.setOnline(true);
+    await vi.waitFor(() =>
+      expect(vi.mocked(api.fetchLots).mock.calls.length).toBeGreaterThan(
+        lectures,
+      ),
+    );
+    expect(api.modifierLot).toHaveBeenCalledTimes(1);
+  });
+
+  it("hors ligne, l'édition d'une tâche échoue tout de suite", async () => {
+    vi.mocked(api.fetchLots).mockResolvedValue([makeLot()]);
+    vi.mocked(api.fetchTaches).mockResolvedValue([tache]);
+    vi.mocked(api.modifierTache).mockRejectedValue(new TypeError("offline"));
+    const screen = await renderSection();
+    await screen.getByRole("button", { name: /renommer/i }).click();
+    await screen.getByLabelText("Libellé de la tâche").fill("Joints");
+
+    onlineManager.setOnline(false);
+    await screen
+      .getByRole("button", { name: /enregistrer le libellé/i })
+      .click();
+    await expect.element(screen.getByRole("alert")).toBeVisible();
+    expect(api.modifierTache).toHaveBeenCalledTimes(1);
+  });
+
+  it("bloque le formulaire d'un lot pendant l'envoi, sans attendre le rechargement", async () => {
+    const envoi = differee<Lot>();
+    vi.mocked(api.fetchLots)
+      .mockResolvedValueOnce([makeLot()])
+      .mockReturnValue(new Promise(() => {}));
+    vi.mocked(api.modifierLot).mockReturnValue(envoi.promesse);
+    const screen = await renderSection();
+    await screen.getByRole("button", { name: /modifier le lot/i }).click();
+    const nom = screen.getByLabelText("Nom du lot");
+    await nom.fill("Faïence");
+    await screen.getByRole("button", { name: "Enregistrer" }).click();
+
+    await expect.element(nom).toBeDisabled();
+    await expect
+      .element(screen.getByRole("button", { name: "Annuler" }))
+      .toBeDisabled();
+
+    envoi.resoudre(makeLot({ nom: "Faïence" }));
+    await expect.element(nom).not.toBeInTheDocument();
+  });
+
+  it("bloque le formulaire d'une tâche pendant l'envoi, sans attendre le rechargement", async () => {
+    const envoi = differee<Tache>();
+    vi.mocked(api.fetchLots).mockResolvedValue([makeLot()]);
+    vi.mocked(api.fetchTaches)
+      .mockResolvedValueOnce([tache])
+      .mockReturnValue(new Promise(() => {}));
+    vi.mocked(api.modifierTache).mockReturnValue(envoi.promesse);
+    const screen = await renderSection();
+    await screen.getByRole("button", { name: /renommer/i }).click();
+    const champ = screen.getByLabelText("Libellé de la tâche");
+    await champ.fill("Joints");
+    await screen
+      .getByRole("button", { name: /enregistrer le libellé/i })
+      .click();
+
+    await expect.element(champ).toBeDisabled();
+    await expect
+      .element(screen.getByRole("button", { name: /annuler/i }))
+      .toBeDisabled();
+
+    envoi.resoudre({ ...tache, libelle: "Joints" });
+    await expect.element(champ).not.toBeInTheDocument();
+  });
+
+  it("une réponse tardive ne ferme pas l'édition ouverte sur un autre lot", async () => {
+    const envoi = differee<Lot>();
+    const autre = makeLot({ id: "lot-2", nom: "Peinture", ordre: 1 });
+    vi.mocked(api.fetchLots)
+      .mockResolvedValueOnce([makeLot(), autre])
+      .mockResolvedValue([makeLot({ nom: "Faïence" }), autre]);
+    vi.mocked(api.modifierLot).mockReturnValue(envoi.promesse);
+    const screen = await renderSection();
+    await screen
+      .getByRole("button", { name: "Modifier le lot Carrelage" })
+      .click();
+    await screen.getByLabelText("Nom du lot").fill("Faïence");
+    await screen.getByRole("button", { name: "Enregistrer" }).click();
+    await screen
+      .getByRole("button", { name: "Modifier le lot Peinture" })
+      .click();
+    await screen.getByLabelText("Nom du lot").fill("Peinture mate");
+
+    envoi.resoudre(makeLot({ nom: "Faïence" }));
+    await expect
+      .element(screen.getByRole("heading", { name: "Faïence" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByLabelText("Nom du lot"))
+      .toHaveValue("Peinture mate");
+  });
+
+  it("une réponse tardive ne ferme pas l'édition ouverte sur une autre tâche", async () => {
+    const envoi = differee<Tache>();
+    const autre = { ...tache, id: "t2", libelle: "Nettoyage", ordre: 1 };
+    vi.mocked(api.fetchLots).mockResolvedValue([makeLot()]);
+    vi.mocked(api.fetchTaches)
+      .mockResolvedValueOnce([tache, autre])
+      .mockResolvedValue([{ ...tache, libelle: "Joints" }, autre]);
+    vi.mocked(api.modifierTache).mockReturnValue(envoi.promesse);
+    const screen = await renderSection();
+    const champ = screen.getByLabelText("Libellé de la tâche");
+    await screen.getByRole("button", { name: /renommer « poser/i }).click();
+    await champ.fill("Joints");
+    await screen
+      .getByRole("button", { name: /enregistrer le libellé/i })
+      .click();
+    await screen.getByRole("button", { name: /renommer « nettoyage/i }).click();
+    await champ.fill("Nettoyage final");
+
+    envoi.resoudre({ ...tache, libelle: "Joints" });
+    await expect.element(screen.getByText("Joints")).toBeVisible();
+    await expect.element(champ).toHaveValue("Nettoyage final");
   });
 });
