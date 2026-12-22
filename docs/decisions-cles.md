@@ -42,7 +42,7 @@ Six décisions d'architecture et de process, tirées des [ADR](adr/README.md). C
 ## 6. Fusion par le fondateur, revue automatisée abandonnée
 
 - **Contexte** : l'agent de développement ne peut pas fusionner sa propre PR. Un workflow de revue par Claude (`pr-review.yml`), avec approbation et auto-merge, a tourné à partir d'octobre 2026. L'auto-merge a été retiré le 2026-12-15 (jeton d'écriture en secret pour environ une PR par mois). La revue ne démarrait plus : GitHub restreint par défaut `pull_request_target` sur les dépôts publics.
-- **Choix** : la revue automatique est abandonnée et le workflow désactivé. Le fondateur relit et fusionne chaque PR une fois la CI verte.
+- **Choix** : la revue automatique est abandonnée et le workflow supprimé. Le fondateur relit et fusionne chaque PR une fois la CI verte.
 - **Écarté** : rétablir la revue par une exception (Actions policy) ou par l'événement `pull_request`, garder l'auto-merge, et une règle locale autorisant l'agent à lancer `gh pr merge`.
 - **Risque assumé** : plus de second avis automatique avant la fusion ; restent la CI et la relecture du fondateur.
 - **ADR** : [0025](adr/0025-reviewer-claude-auto-merge.md), [0032](adr/0032-fusion-par-le-fondateur.md)

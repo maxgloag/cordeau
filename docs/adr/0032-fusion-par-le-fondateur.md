@@ -3,7 +3,7 @@
 - **Status** : Accepted (amendé le 2026-12-22)
 - **Date** : 2026-12-15
 - **Deciders** : Maxime
-- **Contrôle** : non contrôlé (workflow de revue désactivé, voir Amendements)
+- **Contrôle** : non contrôlé (workflow de revue supprimé, voir Amendements)
 - **Lié à** : [ADR 0025](0025-reviewer-claude-auto-merge.md) (reviewer Claude et auto-merge), [ADR 0019](0019-durcissement-ci-cd.md) (durcissement CI/CD), issue #254
 
 ## Context
@@ -49,4 +49,4 @@ Décision touchant secrets, permissions et workflows CI → section obligatoire.
 
 ## Amendements
 
-- 2026-12-22 — La revue automatique est abandonnée et le workflow `PR Review` désactivé, depuis le 2026-12-15. Cause (#254) : GitHub restreint désormais par défaut `pull_request_target` sur les dépôts publics, donc le workflow ne démarre plus. Le fondateur a écarté les deux réparations : ouvrir une exception par une Actions policy, ou passer à `pull_request`. Ne sont donc plus vrais : la relecture, le verdict, l'approbation par `GITHUB_TOKEN` et le label `needs-human` posé par le workflow. Reste vrai : le fondateur fusionne, Claude jamais. Toutes les PR se fusionnent avec `gh pr merge <n> --admin --squash`, une fois `ci / pass` verte et après relecture par le fondateur, car plus rien ne donne l'approbation exigée par la protection de `main`.
+- 2026-12-22 — La revue automatique est abandonnée depuis le 2026-12-15, et le workflow `PR Review` (`pr-review.yml`) est supprimé. Cause (#254) : GitHub restreint désormais par défaut `pull_request_target` sur les dépôts publics, donc le workflow ne démarre plus. Le fondateur a écarté les deux réparations : ouvrir une exception par une Actions policy, ou passer à `pull_request`. Ne sont donc plus vrais : la relecture, le verdict, l'approbation par `GITHUB_TOKEN` et le label `needs-human` posé par le workflow. Reste vrai : le fondateur fusionne, Claude jamais. Toutes les PR se fusionnent avec `gh pr merge <n> --admin --squash`, une fois `ci / pass` verte et après relecture par le fondateur, car plus rien ne donne l'approbation exigée par la protection de `main`. Côté sécurité, `CLAUDE_CODE_OAUTH_TOKEN` ne sert plus à aucun workflow : à supprimer des secrets du dépôt par le fondateur, comme `AUTOMERGE_TOKEN`.

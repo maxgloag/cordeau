@@ -61,7 +61,7 @@ Exemples : `feat(chantier): add archivage use case`, `fix(api): handle null adre
 
 Squash merge sur `main`. `main` est protégée : PR obligatoire, CI verte requise, 1 approbation requise.
 
-**Fusion par le fondateur** ([ADR 0032](docs/adr/0032-fusion-par-le-fondateur.md)) : **Claude ne fusionne jamais lui-même** : il crée la PR, surveille la CI et corrige si besoin. Le fondateur relit et fusionne une fois la CI verte (`gh pr merge <n> --admin --squash` : rien ne donne l'approbation exigée sur `main`). Il n'y a plus de revue automatique : le workflow `PR Review` ([ADR 0025](docs/adr/0025-reviewer-claude-auto-merge.md)) est désactivé depuis le 2026-12-15 (#254). Une PR qui touche `.github/workflows/`, `CODEOWNERS` ou `.claude/` le signale en tête de sa description.
+**Fusion par le fondateur** ([ADR 0032](docs/adr/0032-fusion-par-le-fondateur.md)) : **Claude ne fusionne jamais lui-même** : il crée la PR, surveille la CI et corrige si besoin. Le fondateur relit et fusionne une fois la CI verte (`gh pr merge <n> --admin --squash` : rien ne donne l'approbation exigée sur `main`). Il n'y a plus de revue automatique : le workflow `PR Review` ([ADR 0025](docs/adr/0025-reviewer-claude-auto-merge.md)) ne démarrait plus (#254) et a été supprimé le 2026-12-22. Une PR qui touche `.github/workflows/`, `CODEOWNERS` ou `.claude/` le signale en tête de sa description.
 
 ### Descriptions de PR
 
