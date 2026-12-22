@@ -5,9 +5,13 @@ FROM dunglas/frankenphp:1-php8.5-alpine AS base
 # Extensions PHP nécessaires : pdo_pgsql (Doctrine PostgreSQL), redis (cache/messenger),
 # intl (Symfony i18n + validation), opcache (perf prod), apcu (cache local),
 # imagick (génération de vignettes, décodage HEIC via libheif — cf ADR 0023)
+# redis est figé en 6.3.0 : sans version, install-php-extensions lit la version stable annoncée
+# par PECL, parfois encore 6.3.0 (cache) alors que PECL installe la 6.4.0. Il ne répond alors pas
+# à sa nouvelle question (phpser), les réponses se décalent et la construction échoue. À libérer
+# quand pecl.php.net/rest/r/redis/stable.txt annonce 6.4.0 ou plus (cache expiré).
 RUN install-php-extensions \
     pdo_pgsql \
-    redis \
+    redis-6.3.0 \
     intl \
     opcache \
     apcu \
