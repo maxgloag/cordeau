@@ -87,7 +87,9 @@ exts = {k[4:] for k in composer["require"] if k.startswith("ext-")}
 dockerfile = open("apps/api/Dockerfile").read()
 block = re.search(r"install-php-extensions((?:[ \t]*\\\n[ \t]*\S+)+)", dockerfile)
 if block:
-    exts |= set(re.findall(r"\S+", block.group(1).replace("\\", " ")))
+    # Une version figée (redis-6.3.0, redis-^6.3) ne fait pas partie du nom de l'extension.
+    words = re.findall(r"\S+", block.group(1).replace("\\", " "))
+    exts |= {re.sub(r"-[\d^].*", "", word) for word in words}
 print(" ".join(sorted(exts)))
 EOF
 )
