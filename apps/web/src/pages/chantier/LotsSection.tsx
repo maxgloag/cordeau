@@ -17,6 +17,7 @@ import {
 } from "@/lib/api";
 import type { Tache } from "@/lib/api";
 import { LotListView } from "./LotListView";
+import { prochainOrdre, trierParOrdre } from "./ordre";
 import { TacheListView } from "./TacheListView";
 
 const MESSAGE_ERREUR = "L'opération a échoué. Réessayez.";
@@ -29,6 +30,7 @@ export function LotsSection({ chantierId }: { chantierId: string }) {
   const lotsQuery = useQuery({
     queryKey: lotsKey,
     queryFn: () => fetchLots(chantierId),
+    select: trierParOrdre,
   });
   const lots = lotsQuery.data ?? [];
 
@@ -53,13 +55,16 @@ export function LotsSection({ chantierId }: { chantierId: string }) {
     onSuccess: refreshLots,
     onError,
   });
+  // Les deux modifications échouent tout de suite hors ligne, au lieu d'attendre le réseau
+  // (networkMode), et leur formulaire se ferme sans attendre le rechargement (void).
   const updateLot = useMutation({
     mutationFn: ({
       id,
       ...payload
     }: { id: string } & Parameters<typeof modifierLot>[1]) =>
       modifierLot(id, payload),
-    onSuccess: refreshLots,
+    networkMode: "always",
+    onSuccess: () => void refreshLots(),
     onError,
   });
   const deleteLot = useMutation({
@@ -90,7 +95,8 @@ export function LotsSection({ chantierId }: { chantierId: string }) {
       faite?: boolean;
       libelle?: string;
     }) => modifierTache(tache.id, payload),
-    onSuccess: (_, { tache }) => refreshTaches(tache.lotId),
+    networkMode: "always",
+    onSuccess: (_, { tache }) => void refreshTaches(tache.lotId),
     onError,
   });
   const removeTache = useMutation({
@@ -109,11 +115,11 @@ export function LotsSection({ chantierId }: { chantierId: string }) {
           nom: v.nom,
           mode: v.mode,
           estimation: v.estimation,
-          ordre: lots.length,
+          ordre: prochainOrdre(lots),
         })
       }
       onUpdate={(lot, v) =>
-        updateLot.mutate({
+        updateLot.mutateAsync({
           id: lot.id,
           nom: v.nom,
           mode: v.mode,
@@ -131,7 +137,9 @@ export function LotsSection({ chantierId }: { chantierId: string }) {
             taches={taches}
             isLoading={query?.isLoading ?? true}
             onToggle={(t) => patchTache.mutate({ tache: t, faite: !t.faite })}
-            onRename={(t, libelle) => patchTache.mutate({ tache: t, libelle })}
+            onRename={(t, libelle) =>
+              patchTache.mutateAsync({ tache: t, libelle })
+            }
             onDelete={(t) => removeTache.mutate(t)}
             onAdd={(libelle) =>
               addTache.mutate({ lotId: lot.id, libelle, ordre: taches.length })
