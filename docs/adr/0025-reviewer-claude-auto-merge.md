@@ -1,9 +1,9 @@
 # ADR 0025 — Reviewer Claude automatisé et auto-merge des PR
 
-- **Status** : Accepted (amendé le 2026-12-15)
+- **Status** : Accepted (amendé le 2026-12-22)
 - **Date** : 2026-10-02
 - **Deciders** : Maxime
-- **Contrôle** : `.github/workflows/pr-review.yml`
+- **Contrôle** : non contrôlé (workflow supprimé, voir Amendements)
 - **Lié à** : [ADR 0019](0019-durcissement-ci-cd.md) (durcissement CI/CD), issue #156
 
 ## Context
@@ -91,3 +91,4 @@ Décision touchant permissions, secrets, données personnelles (le reviewer lit 
 ## Amendements
 
 - 2026-12-15 — la partie auto-merge n'est plus vraie : le point 4 de la Decision, la section « Pourquoi un PAT pour l'auto-merge » et le secret `AUTOMERGE_TOKEN` sont retirés ; le fondateur fusionne. La relecture, le verdict structuré, l'approbation par le workflow, la racine de confiance et la garde `needs_human` restent en vigueur. Voir l'[ADR 0032](0032-fusion-par-le-fondateur.md).
+- 2026-12-22 — le reste n'est plus en vigueur non plus : la revue automatique est abandonnée depuis le 2026-12-15 (#254) et `pr-review.yml` est supprimé. Voir l'amendement de l'[ADR 0032](0032-fusion-par-le-fondateur.md).

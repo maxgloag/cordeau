@@ -39,10 +39,10 @@ Six décisions d'architecture et de process, tirées des [ADR](adr/README.md). C
 - **Écarté** : le filtrage par chemin dans le monorepo (pièges sur les changements transverses, coût en minutes négligeable pour un développeur seul) ; Husky + lint-staged au profit de Lefthook.
 - **ADR** : [0019](adr/0019-durcissement-ci-cd.md)
 
-## 6. Revue automatisée par Claude, fusion par le fondateur
+## 6. Fusion par le fondateur, revue automatisée abandonnée
 
-- **Contexte** : l'agent de développement ne peut pas fusionner sa propre PR, et un second avis en contexte frais manquait avant chaque merge. L'auto-merge prévu à l'origine a été retiré le 2026-12-15 (jeton d'écriture en secret pour environ une PR par mois, workflow en panne).
-- **Choix** : le workflow `pr-review.yml` fait relire chaque PR interne par Claude dans un contexte frais. Il rend un verdict structuré (`approve`, `request_changes`, `needs_human`) ; une étape shell séparée approuve la PR si le verdict est `approve`. Le fondateur fusionne une fois la CI verte. Le workflow tourne sous `pull_request_target` sans jamais exécuter le code de la PR, et toute PR touchant le workflow lui-même, `CODEOWNERS` ou `.claude/` passe en `needs_human`.
-- **Écarté** : une règle locale autorisant `gh pr merge` (sans revue indépendante), le merge par le `GITHUB_TOKEN` (il ne déclenche pas le déploiement), une GitHub App dédiée (plus lourde pour un seul développeur), et l'auto-merge lui-même (retiré, ADR 0032).
-- **Risque assumé** : un faux `approve` ne fusionne plus rien tout seul ; le fondateur reste le dernier regard avant la production.
+- **Contexte** : l'agent de développement ne peut pas fusionner sa propre PR. Un workflow de revue par Claude (`pr-review.yml`), avec approbation et auto-merge, a tourné à partir d'octobre 2026. L'auto-merge a été retiré le 2026-12-15 (jeton d'écriture en secret pour environ une PR par mois). La revue ne démarrait plus : GitHub restreint par défaut `pull_request_target` sur les dépôts publics.
+- **Choix** : la revue automatique est abandonnée et le workflow supprimé. Le fondateur relit et fusionne chaque PR une fois la CI verte.
+- **Écarté** : rétablir la revue par une exception (Actions policy) ou par l'événement `pull_request`, garder l'auto-merge, et une règle locale autorisant l'agent à lancer `gh pr merge`.
+- **Risque assumé** : plus de second avis automatique avant la fusion ; restent la CI et la relecture du fondateur.
 - **ADR** : [0025](adr/0025-reviewer-claude-auto-merge.md), [0032](adr/0032-fusion-par-le-fondateur.md)
